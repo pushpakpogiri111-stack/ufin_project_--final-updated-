@@ -200,42 +200,36 @@ const seedDemoData = async () => {
 
 const start = async () => {
   try {
-    // Try to connect to MongoDB if available (with timeout)
     const mongoUri = process.env.MONGO_URI;
-    if (mongoUri) {
-      try {
-        const connectPromise = mongoose.connect(mongoUri, { 
-          useNewUrlParser: true, 
-          useUnifiedTopology: true,
-          serverSelectionTimeoutMS: 3000,
-          connectTimeoutMS: 3000
-        });
-        
-        // Wait max 3 seconds for connection
-        await Promise.race([
-          connectPromise,
-          new Promise((_, reject) => setTimeout(() => reject(new Error('MongoDB timeout')), 3000))
-        ]);
-        
-        console.log('Connected to MongoDB');
-        
-        // Seed demo data
-        await seedDemoData();
-      } catch (err) {
-        console.log('📝 MongoDB not available - using in-memory mock auth for development');
-      }
-    } else {
-      console.log('📝 MONGO_URI not set - using in-memory mock auth for development');
+
+    if (!mongoUri) {
+      throw new Error('MONGO_URI is not configured');
+    }
+
+    console.log('Connecting to MongoDB Atlas...');
+
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 30000,
+      connectTimeoutMS: 30000
+    });
+
+    console.log('✅ Connected to MongoDB Atlas');
+
+    if (process.env.SEED_DEMO_DATA === 'true') {
+      await seedDemoData();
     }
 
     const port = process.env.PORT || 5000;
-    app.listen(port, () => {
+
+    app.listen(port, '0.0.0.0', () => {
       console.log(`✅ U-FIN server running on port ${port}`);
     });
+
   } catch (error) {
-    console.error('Failed to start server', error);
+    console.error('❌ Failed to start server:', error.message);
     process.exit(1);
   }
 };
 
 start();
+
