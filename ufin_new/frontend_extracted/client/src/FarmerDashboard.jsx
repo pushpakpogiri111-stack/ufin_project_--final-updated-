@@ -5,7 +5,7 @@ import {
   Calendar, MapPin, Star, AlertCircle, CheckCircle, X
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { dashboardApi, produceApi } from '../api';
+import { dashboardApi, produceApi } from './api';
 
 const FarmerDashboard = ({ onClose }) => {
   const { t } = useTranslation();
